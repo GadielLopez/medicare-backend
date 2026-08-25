@@ -37,18 +37,10 @@ public class SecurityConfig {
 
         http
 
-                /* =================================
-                   CSRF
-                ================================= */
-
                 .csrf(
                         csrf ->
                                 csrf.disable()
                 )
-
-                /* =================================
-                   CORS
-                ================================= */
 
                 .cors(
                         cors ->
@@ -56,10 +48,6 @@ public class SecurityConfig {
                                         corsConfigurationSource()
                                 )
                 )
-
-                /* =================================
-                   JWT / SIN SESIÓN SERVIDOR
-                ================================= */
 
                 .sessionManagement(
                         session ->
@@ -78,16 +66,10 @@ public class SecurityConfig {
                                 basic.disable()
                 )
 
-                /* =================================
-                   PERMISOS
-                ================================= */
-
                 .authorizeHttpRequests(
                         auth -> auth
 
-                                /* =========================
-                                   CORS
-                                ========================== */
+                                /* CORS */
 
                                 .requestMatchers(
                                         HttpMethod.OPTIONS,
@@ -95,9 +77,7 @@ public class SecurityConfig {
                                 )
                                 .permitAll()
 
-                                /* =========================
-                                   LOGIN
-                                ========================== */
+                                /* LOGIN */
 
                                 .requestMatchers(
                                         HttpMethod.POST,
@@ -105,12 +85,7 @@ public class SecurityConfig {
                                 )
                                 .permitAll()
 
-                                /* =========================
-                                   CAMBIO DE CONTRASEÑA
-
-                                   Todos los usuarios
-                                   autenticados.
-                                ========================== */
+                                /* CAMBIO DE PASSWORD */
 
                                 .requestMatchers(
                                         HttpMethod.PUT,
@@ -118,24 +93,7 @@ public class SecurityConfig {
                                 )
                                 .authenticated()
 
-                                /* =========================
-                                   USUARIOS
-
-                                   Solo ADMIN.
-                                ========================== */
-
-                                .requestMatchers(
-                                        "/api/usuarios/**"
-                                )
-                                .hasRole(
-                                        "ADMINISTRADOR"
-                                )
-
-                                /* =========================
-                                   REPORTES
-
-                                   ADMIN + RECEPCIÓN.
-                                ========================== */
+                                /* REPORTES */
 
                                 .requestMatchers(
                                         "/api/reportes/**"
@@ -145,292 +103,23 @@ public class SecurityConfig {
                                         "RECEPCIONISTA"
                                 )
 
-                                /* =========================
-                                   PACIENTE:
-                                   MI PERFIL
-                                ========================== */
+                                /* USUARIOS */
 
                                 .requestMatchers(
-                                        HttpMethod.GET,
-                                        "/api/pacientes/mi-perfil"
-                                )
-                                .hasRole(
-                                        "PACIENTE"
-                                )
-
-                                /* =========================
-                                   PACIENTES
-
-                                   Administración operativa.
-                                ========================== */
-
-                                .requestMatchers(
-                                        HttpMethod.GET,
-                                        "/api/pacientes/**"
-                                )
-                                .hasAnyRole(
-                                        "ADMINISTRADOR",
-                                        "RECEPCIONISTA"
-                                )
-
-                                .requestMatchers(
-                                        HttpMethod.POST,
-                                        "/api/pacientes/**"
-                                )
-                                .hasAnyRole(
-                                        "ADMINISTRADOR",
-                                        "RECEPCIONISTA"
-                                )
-
-                                .requestMatchers(
-                                        HttpMethod.PUT,
-                                        "/api/pacientes/**"
-                                )
-                                .hasAnyRole(
-                                        "ADMINISTRADOR",
-                                        "RECEPCIONISTA"
-                                )
-
-                                .requestMatchers(
-                                        HttpMethod.DELETE,
-                                        "/api/pacientes/**"
-                                )
-                                .hasAnyRole(
-                                        "ADMINISTRADOR",
-                                        "RECEPCIONISTA"
-                                )
-
-                                /* =========================
-                                   MÉDICOS
-
-                                   Administración operativa.
-                                ========================== */
-
-                                .requestMatchers(
-                                        "/api/medicos/**"
-                                )
-                                .hasAnyRole(
-                                        "ADMINISTRADOR",
-                                        "RECEPCIONISTA"
-                                )
-
-                                /* =========================
-                                   CLÍNICAS
-                                ========================== */
-
-                                .requestMatchers(
-                                        "/api/clinicas/**"
-                                )
-                                .hasAnyRole(
-                                        "ADMINISTRADOR",
-                                        "RECEPCIONISTA"
-                                )
-
-                                /* =========================
-                                   CITAS - CONSULTAR
-
-                                   Todos los roles pueden
-                                   consultar las permitidas.
-
-                                   El Service limita Médico
-                                   y Paciente a las propias.
-                                ========================== */
-
-                                .requestMatchers(
-                                        HttpMethod.GET,
-                                        "/api/citas/**"
-                                )
-                                .hasAnyRole(
-                                        "ADMINISTRADOR",
-                                        "RECEPCIONISTA",
-                                        "MEDICO",
-                                        "PACIENTE"
-                                )
-
-                                /* =========================
-                                   CITAS - ADMINISTRAR
-                                ========================== */
-
-                                .requestMatchers(
-                                        HttpMethod.POST,
-                                        "/api/citas/**"
-                                )
-                                .hasAnyRole(
-                                        "ADMINISTRADOR",
-                                        "RECEPCIONISTA"
-                                )
-
-                                .requestMatchers(
-                                        HttpMethod.PUT,
-                                        "/api/citas/**"
-                                )
-                                .hasAnyRole(
-                                        "ADMINISTRADOR",
-                                        "RECEPCIONISTA"
-                                )
-
-                                .requestMatchers(
-                                        HttpMethod.DELETE,
-                                        "/api/citas/**"
-                                )
-                                .hasAnyRole(
-                                        "ADMINISTRADOR",
-                                        "RECEPCIONISTA"
-                                )
-
-                                /* =========================
-                                   MI HISTORIAL
-
-                                   Solo PACIENTE.
-                                ========================== */
-
-                                .requestMatchers(
-                                        HttpMethod.GET,
-                                        "/api/historial/mi-historial"
-                                )
-                                .hasRole(
-                                        "PACIENTE"
-                                )
-
-                                /* =========================
-                                   PACIENTES ATENDIDOS
-
-                                   Solo MÉDICO.
-                                ========================== */
-
-                                .requestMatchers(
-                                        HttpMethod.GET,
-                                        "/api/historial/mis-pacientes-atendidos"
-                                )
-                                .hasRole(
-                                        "MEDICO"
-                                )
-
-                                /* =========================
-                                   HISTORIAL POR PACIENTE
-
-                                   El HistorialService
-                                   verifica además:
-                                   - Paciente solo el suyo.
-                                   - Médico solo atendidos.
-                                ========================== */
-
-                                .requestMatchers(
-                                        HttpMethod.GET,
-                                        "/api/historial/paciente/**"
-                                )
-                                .hasAnyRole(
-                                        "ADMINISTRADOR",
-                                        "RECEPCIONISTA",
-                                        "MEDICO",
-                                        "PACIENTE"
-                                )
-
-                                /* =========================
-                                   CONSULTAS MÉDICAS
-
-                                   ADMIN + MÉDICO.
-
-                                   El Service impide a un
-                                   médico tocar consultas
-                                   de otro médico.
-                                ========================== */
-
-                                .requestMatchers(
-                                        "/api/consultas/**"
-                                )
-                                .hasAnyRole(
-                                        "ADMINISTRADOR",
-                                        "MEDICO"
-                                )
-
-                                /* =========================
-                                   RECETAS
-                                ========================== */
-
-                                .requestMatchers(
-                                        "/api/recetas/**"
-                                )
-                                .hasAnyRole(
-                                        "ADMINISTRADOR",
-                                        "MEDICO"
-                                )
-
-                                /* =========================
-                                   SEGUIMIENTOS
-                                ========================== */
-
-                                .requestMatchers(
-                                        "/api/seguimientos/**"
-                                )
-                                .hasAnyRole(
-                                        "ADMINISTRADOR",
-                                        "MEDICO"
-                                )
-
-                                /* =========================
-                                   MEDICAMENTOS - CONSULTAR
-
-                                   ADMIN + MÉDICO.
-                                ========================== */
-
-                                .requestMatchers(
-                                        HttpMethod.GET,
-                                        "/api/medicamentos/**"
-                                )
-                                .hasAnyRole(
-                                        "ADMINISTRADOR",
-                                        "MEDICO"
-                                )
-
-                                /* =========================
-                                   MEDICAMENTOS - MODIFICAR
-
-                                   SOLO ADMIN.
-                                ========================== */
-
-                                .requestMatchers(
-                                        HttpMethod.POST,
-                                        "/api/medicamentos/**"
+                                        "/api/usuarios/**"
                                 )
                                 .hasRole(
                                         "ADMINISTRADOR"
                                 )
 
-                                .requestMatchers(
-                                        HttpMethod.PUT,
-                                        "/api/medicamentos/**"
-                                )
-                                .hasRole(
-                                        "ADMINISTRADOR"
-                                )
-
-                                .requestMatchers(
-                                        HttpMethod.DELETE,
-                                        "/api/medicamentos/**"
-                                )
-                                .hasRole(
-                                        "ADMINISTRADOR"
-                                )
-
-                                /* =========================
-                                   TODO LO DEMÁS
-
-                                   BLOQUEADO.
-                                ========================== */
+                                /* RESTO */
 
                                 .anyRequest()
-                                .denyAll()
+                                .authenticated()
                 )
-
-                /* =================================
-                   ERRORES
-                ================================= */
 
                 .exceptionHandling(
                         exceptions -> exceptions
-
-                                /* 401 */
 
                                 .authenticationEntryPoint(
                                         (
@@ -460,8 +149,6 @@ public class SecurityConfig {
                                                     );
                                         }
                                 )
-
-                                /* 403 */
 
                                 .accessDeniedHandler(
                                         (
@@ -493,10 +180,6 @@ public class SecurityConfig {
                                 )
                 )
 
-                /* =================================
-                   JWT
-                ================================= */
-
                 .addFilterBefore(
                         jwtAuthenticationFilter,
                         UsernamePasswordAuthenticationFilter.class
@@ -504,10 +187,6 @@ public class SecurityConfig {
 
         return http.build();
     }
-
-    /* =========================================
-       CORS
-    ========================================= */
 
     @Bean
     public UrlBasedCorsConfigurationSource
@@ -518,8 +197,18 @@ public class SecurityConfig {
 
         configuration.setAllowedOriginPatterns(
                 List.of(
+
+                        /*
+                         * Desarrollo local
+                         */
                         "http://localhost:*",
-                        "http://127.0.0.1:*"
+                        "http://127.0.0.1:*",
+
+                        /*
+                         * Frontend publicado
+                         * en GitHub Pages
+                         */
+                        "https://gadiellopez.github.io"
                 )
         );
 
